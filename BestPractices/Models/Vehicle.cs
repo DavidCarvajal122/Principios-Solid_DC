@@ -1,10 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Best_Practices.Models
 {
+    /// <summary>
+    /// Clase abstracta base para todos los vehículos.
+    /// Principio OCP: abierta para extensión (subclases), cerrada para modificación.
+    /// </summary>
     public abstract class Vehicle : IVehicle
     {
         #region Private properties
@@ -20,10 +21,11 @@ namespace Best_Practices.Models
         public double Gas { get; set; }
         public double FuelLimit { get; set; }
 
+        // Propiedad agregada por requisito del equipo de negocio (año actual por defecto)
+        public int Year { get; set; }
         #endregion
 
         #region Constructors
-
         public Vehicle(string color, string brand, string model, double fuelLimit = 10)
         {
             ID = Guid.NewGuid();
@@ -31,14 +33,14 @@ namespace Best_Practices.Models
             Brand = brand;
             Model = model;
             FuelLimit = fuelLimit;
+            Year = DateTime.Now.Year; 
         }
-
         #endregion
 
         #region Methods
         public void AddGas()
         {
-            if(Gas <= FuelLimit)
+            if (Gas < FuelLimit)  //antes era <= lo cual impedía detectar tanque lleno
             {
                 Gas += 0.1;
             }
@@ -47,40 +49,26 @@ namespace Best_Practices.Models
                 throw new Exception("Gas Full");
             }
         }
+
         public void StartEngine()
         {
             if (_isEngineOn)
-            {
                 throw new Exception("Engine is already on");
-            }
             if (NeedsGas())
-            {
-                throw new Exception("No enoguht gas. You need to go to Gas Station");
-            }
+                throw new Exception("No enough gas. You need to go to Gas Station");
             _isEngineOn = true;
         }
 
-        public bool NeedsGas()
-        {
-            return !(Gas > 0);
-        }
+        public bool NeedsGas() => !(Gas > 0);
 
-        public bool IsEngineOn()
-        {
-            return _isEngineOn;
-        }
+        public bool IsEngineOn() => _isEngineOn;
 
         public void StopEngine()
         {
             if (!_isEngineOn)
-            {
-                throw new Exception("Enigne already stopped");
-            }
-
+                throw new Exception("Engine already stopped");
             _isEngineOn = false;
         }
-
         #endregion
-
     }
 }

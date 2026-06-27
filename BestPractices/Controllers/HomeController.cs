@@ -5,19 +5,26 @@ using Best_Practices.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Best_Practices.Controllers
 {
+    /// HomeController - Controlador principal de la aplicación.
+    ///
+    /// PRINCIPIOS SOLID aplicados:
+    ///   SRP: solo maneja requests HTTP y delega lógica al repositorio/factories.
+    ///   OCP: agregar modelos no requiere modificar este controlador (solo nuevos Creators).
+    ///   DIP: depende de IVehicleRepository (abstracción), no de implementaciones concretas.
+    ///
+    /// PATRONES aplicados:
+    ///   Factory Method: usa Creators para instanciar vehículos sin hardcodear constructores.
+    ///   Repository: accede a datos a través de la interfaz IVehicleRepository.
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-
         private readonly IVehicleRepository _vehicleRepository;
 
+        // Inyección de dependencias: el contenedor IoC decide qué implementación usar
         public HomeController(IVehicleRepository vehicleRepository, ILogger<HomeController> logger)
         {
             _vehicleRepository = vehicleRepository;
@@ -30,15 +37,15 @@ namespace Best_Practices.Controllers
             model.Vehicles = VehicleCollection.Instance.Vehicles;
             string error = Request.Query.ContainsKey("error") ? Request.Query["error"].ToString() : null;
             ViewBag.ErrorMessage = error;
-
             return View(model);
         }
 
         [HttpGet]
         public IActionResult AddMustang()
         {
+            // Factory Method: delegamos la creación completa al Creator especializado
             var factory = new FordMustangCreator();
-            var vehicle = factory.Create();
+            var vehicle = factory.Create();   // Builder interno: Ford, Mustang, Red, Year=actual
             _vehicleRepository.AddVehicle(vehicle);
             return Redirect("/");
         }
@@ -47,7 +54,20 @@ namespace Best_Practices.Controllers
         public IActionResult AddExplorer()
         {
             var factory = new FordExplorerCreator();
-            var vehicle = factory.Create();
+            var vehicle = factory.Create();   // Builder interno: Ford, Explorer, Black, Year=actual
+            _vehicleRepository.AddVehicle(vehicle);
+            return Redirect("/");
+        }
+
+        /// <summary>
+        /// Nuevo modelo Ford Escape.
+        /// Se agregó esta acción sin modificar ningún Creator existente (OCP).
+        /// </summary>
+        [HttpGet]
+        public IActionResult AddEscape()
+        {
+            var factory = new FordEscapeCreator();
+            var vehicle = factory.Create();   
             _vehicleRepository.AddVehicle(vehicle);
             return Redirect("/");
         }
@@ -61,18 +81,15 @@ namespace Best_Practices.Controllers
                 vehicle.StartEngine();
                 return Redirect("/");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
                 return Redirect($"/?error={ex.Message}");
             }
-          
         }
 
         [HttpGet]
         public IActionResult AddGas(string id)
         {
-
             try
             {
                 var vehicle = _vehicleRepository.Find(id);
@@ -81,7 +98,6 @@ namespace Best_Practices.Controllers
             }
             catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
                 return Redirect($"/?error={ex.Message}");
             }
         }
@@ -95,20 +111,13 @@ namespace Best_Practices.Controllers
                 vehicle.StopEngine();
                 return Redirect("/");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
                 return Redirect($"/?error={ex.Message}");
             }
-           
-           
         }
 
-
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+        public IActionResult Privacy() => View();
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

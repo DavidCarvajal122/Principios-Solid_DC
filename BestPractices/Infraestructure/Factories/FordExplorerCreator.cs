@@ -1,20 +1,26 @@
 ﻿using Best_Practices.ModelBuilders;
 using Best_Practices.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Best_Practices.Infraestructure.Factories
 {
-    public class FordExplorerCreator : Creator
+    /// PATRÓN FACTORY METHOD - Creator concreto para Ford Escape.
+    ///
+    /// Nuevo modelo solicitado por el Arquitecto de Software:
+    ///   - Color: Red
+    ///   - Marca: Ford
+    ///   - Modelo: Escape
+    ///
+    /// Para agregar más modelos en el futuro:
+    ///   1. Crear nueva clase FordXxxCreator : Creator
+    ///   2. Agregar acción AddXxx() en HomeController
+    public class FordEscapeCreator : Creator
     {
         public override Vehicle Create()
         {
-            var builder = new CarBuilder();
-            return builder
-                .SetModel("Explorer")
-                .SetColor("Black")
+            return new CarBuilder()
+                .SetModel("Escape")
+                .SetColor("Red")
+                .SetBrand("Ford")
                 .Build();
         }
     }
