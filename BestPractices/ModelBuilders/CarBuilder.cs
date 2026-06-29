@@ -35,9 +35,7 @@ namespace Best_Practices.ModelBuilders
 
         // Agregar aquí SetEngineType(), SetDoors(), etc. en el siguiente sprint
 
-        /// <summary>
         /// Construye y retorna el objeto Car completamente inicializado.
-        /// </summary>
         public Car Build()
         {
             var car = new Car(_color, _brand, _model);
